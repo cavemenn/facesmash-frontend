@@ -24,7 +24,7 @@ export function AuthProvider({ children }) {
 
     if (res.status === 401 && token) logout()
     if (!res.ok) {
-      const err = body.error?.message || body.error || body.message
+      const err = body.error?.detail || body.error?.message || body.message
       throw new Error(err || `Request failed (${res.status})`)
     }
     return body.data ?? body
@@ -35,7 +35,7 @@ export function AuthProvider({ children }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     })
-    const newToken = data.token || data.access_token || data.session?.access_token
+    const newToken = data.accessToken
     if (!newToken) throw new Error('No token returned from /login')
     localStorage.setItem('token', newToken)
     setToken(newToken)
