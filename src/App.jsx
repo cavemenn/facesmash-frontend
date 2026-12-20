@@ -17,6 +17,8 @@ export const ENDPOINTS = {
   posts: `${API_URL}/posts`,
   // createPost: `${API_URL}/posts`, // POST { title, content, visibility } -> new post
   createPost: `${API_URL}/posts`,
+  updatePost: (id) => `${API_URL}/posts/${id}`,
+  deletePost: (id) => `${API_URL}/posts/${id}`,
   // users: `${API_URL}/users`, // GET all users
   users: `${API_URL}/users`,
   // friends: `${API_URL}/friends`, // POST { friend_id } -> follow a user

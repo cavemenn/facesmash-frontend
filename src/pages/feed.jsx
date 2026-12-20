@@ -13,6 +13,8 @@ export default function Feed() {
   const [visibility, setVisibility] = useState('')
   const [posting, setPosting] = useState(false)
 
+  const [editingId, setEditingId]
+
   function loadPosts() {
     return apiFetch(ENDPOINTS.posts)
       .then((data) => setPosts(Array.isArray(data) ? data : data.posts || []))
