@@ -4,6 +4,7 @@ import Signup from './pages/signup'
 import Login from './pages/login'
 import Feed from './pages/feed'
 import Friends from './pages/friends'
+import Admin from './pages/admin'
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -23,6 +24,9 @@ export const ENDPOINTS = {
   users: `${API_URL}/users`,
   // friends: `${API_URL}/friends`, // POST { friend_id } -> follow a user
   friends: `${API_URL}/friends`,
+  adminBanUser: (id) => `${API_URL}/admin/users/${id}/ban`,
+  adminUnbanUser: (id) => `${API_URL}/admin/users/${id}/unban`,
+  adminDeleteUser: (id) => `${API_URL}/admin/users/${id}`,
 }
 
 function RequireAuth({ children }) {
@@ -36,7 +40,7 @@ function GuestOnly({ children }) {
 }
 
 function Nav() {
-  const { token, logout } = useAuth()
+  const { token, user, logout } = useAuth()
   if (!token) {
     return (
       <nav>
@@ -47,6 +51,15 @@ function Nav() {
   return (
     <nav>
       <Link to="/feed">Feed</Link> | <Link to="/friends">Friends</Link> |{' '}
+      {user?.role === 'admin' && (
+        <>
+          {' | '}
+          <Link to="/admin">Admin</Link>
+        </>
+      )}
+
+      {' | '}
+
       <button onClick={logout}>Log out</button>
     </nav>
   )
@@ -64,6 +77,7 @@ export default function App() {
           <Route path="/feed" element={<RequireAuth><Feed /></RequireAuth>} />
           <Route path="/friends" element={<RequireAuth><Friends /></RequireAuth>} />
           <Route path="*" element={<Navigate to="/feed" replace />} />
+          <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
