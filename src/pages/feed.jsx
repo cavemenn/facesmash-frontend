@@ -35,7 +35,10 @@ export default function Feed() {
     try {
       await apiFetch(ENDPOINTS.createPost, {
         method: 'POST',
-        body: JSON.stringify({ title, content, visibility }),
+        body: JSON.stringify({ 
+          title: title.trim(), 
+          content: content.trim(), 
+          visibility }),
       })
       setTitle('')
       setContent('')
@@ -58,24 +61,32 @@ export default function Feed() {
             placeholder="Title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            maxLength={100}
           />
         </p>
+
+        <small>{title.length}/100 characters</small>
+
         <p>
           <textarea
             placeholder="What's on your mind?"
             value={content}
             onChange={(e) => setContent(e.target.value)}
+            maxLength={250}
             rows={3}
             cols={40}
           />
         </p>
+
+        <small>{content.length}/250 characters</small>
+
         <p>
           <label>
             <input
               type="radio"
               name="visibility"
-              value="public"
-              checked={visibility === 'public'}
+              value="Public"
+              checked={visibility === 'Public'}
               onChange={(e) => setVisibility(e.target.value)}
             />{' '}
             Public
@@ -84,8 +95,8 @@ export default function Feed() {
             <input
               type="radio"
               name="visibility"
-              value="friends"
-              checked={visibility === 'friends'}
+              value="Friends"
+              checked={visibility === 'Friends'}
               onChange={(e) => setVisibility(e.target.value)}
             />{' '}
             Friends only
@@ -106,7 +117,7 @@ export default function Feed() {
           <h3>{post.title}</h3>
           <p>{post.content}</p>
           <small>
-            {post.author}
+            {post.username} | {post.visibility}
             {post.created_at && ` · ${new Date(post.created_at).toLocaleString()}`}
           </small>
         </article>

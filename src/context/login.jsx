@@ -1,14 +1,17 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
 import { ENDPOINTS } from '../App'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('token'))
+  const [user, setUser] = useState(null)
+  const [userLoading, setUserLoading] = useState(true)
 
   function logout() {
     localStorage.removeItem('token')
     setToken(null)
+    setUser(null)
   }
 
   async function apiFetch(url, options = {}) {
@@ -30,6 +33,30 @@ export function AuthProvider({ children }) {
     return body.data ?? body
   }
 
+  useEffect(() => {
+    async function loadUser() {
+      if(!token){
+        setUser(null)
+        setUserLoading(false)
+        return
+      }
+
+      setUserLoading(true)
+
+      try{
+        const data = await apiFetch(ENDPOINTS.whoami)
+        setUser(data.user)
+      } catch(err){
+        setUser(null)
+        console.error(err)
+      } finally{
+        setUserLoading(false)
+      }
+    }
+
+    loadUser()
+  },[token])
+
   async function login(email, password) {
     const data = await apiFetch(ENDPOINTS.login, {
       method: 'POST',
@@ -49,7 +76,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ token, login, signup, logout, apiFetch }}>
+    <AuthContext.Provider value={{ token, user, userLoading, login, signup, logout, apiFetch }}>
       {children}
     </AuthContext.Provider>
   )
