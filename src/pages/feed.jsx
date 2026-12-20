@@ -21,6 +21,8 @@ export default function Feed() {
 
   const [deleting, setDeleting] = useState(null)
 
+  const isAdmin = user?.role === 'admin'
+
   async function loadPosts() {
     try{
       const data = await apiFetch(ENDPOINTS.posts)
@@ -141,155 +143,217 @@ export default function Feed() {
   }
 
   return (
-    <div>
-      <h1>Feed</h1>
+    <div className="feed-page">
+      <div className="feed-heading">
+        <div>
+          <h1>News Feed</h1>
+          <p>See what's happening in your community.</p>
+        </div>
+      </div>
 
-      <form onSubmit={handlePost}>
-        <p>
-          <input
-            placeholder="Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            maxLength={100}
-          />
-        </p>
+      <form className="create-post-card" onSubmit={handlePost}>
+        <h2>Create a post</h2>
 
-        <small>{title.length}/100 characters</small>
+        <input
+          className="form-input"
+          placeholder="Give your post a title..."
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={100}
+        />
 
-        <p>
-          <textarea
-            placeholder="What's on your mind?"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            maxLength={250}
-            rows={3}
-            cols={40}
-          />
-        </p>
+        <div className="character-count">
+          {title.length}/100 characters
+        </div>
 
-        <small>{content.length}/250 characters</small>
+        <textarea
+          className="form-input post-textarea"
+          placeholder="What's on your mind?"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          maxLength={250}
+          rows={4}
+        />
 
-        <p>
-          <label>
-            <input
-              type="radio"
-              name="visibility"
-              value="Public"
-              checked={visibility === 'Public'}
-              onChange={(e) => setVisibility(e.target.value)}
-            />{' '}
-            Public
-          </label>{' '}
-          <label>
-            <input
-              type="radio"
-              name="visibility"
-              value="Friends"
-              checked={visibility === 'Friends'}
-              onChange={(e) => setVisibility(e.target.value)}
-            />{' '}
-            Friends only
-          </label>
-        </p>
-        <button type="submit" disabled={posting}>
-          {posting ? 'Posting...' : 'Post'}
-        </button>
+        <div className="character-count">
+          {content.length}/250 characters
+        </div>
+
+        <div className="create-post-footer">
+          <div className="visibility-options">
+            <label>
+              <input
+                type="radio"
+                name="visibility"
+                value="Public"
+                checked={visibility === 'Public'}
+                onChange={(e) => setVisibility(e.target.value)}
+              />
+              Public
+            </label>
+
+            <label>
+              <input
+                type="radio"
+                name="visibility"
+                value="Friends"
+                checked={visibility === 'Friends'}
+                onChange={(e) => setVisibility(e.target.value)}
+              />
+              Friends only
+            </label>
+          </div>
+
+          <button className="primary-button" type="submit" disabled={posting}>
+            {posting ? 'Posting...' : 'Publish post'}
+          </button>
+        </div>
       </form>
 
-      {error && <p>{error}</p>}
-      <hr />
+      {error && <p className="error-message">{error}</p>}
 
-      {posts.length === 0 && <p>No posts yet.</p>}
+      <div className="posts-section">
+        <div className="posts-heading">
+          <h2>Recent posts</h2>
+          <span>{posts.length} posts</span>
+        </div>
 
-      {posts.map((post) => {
-        const isOwner = post.user_id === user?.id
-        const isEditing = editingId === post.id
+        {posts.length === 0 && (
+          <div className="empty-feed">
+            <h3>No posts yet</h3>
+            <p>Be the first to share something with the community.</p>
+          </div>
+        )}
 
-        return (
-          <article key={post.id}>
-            {isEditing ? (
-              <div>
-                <h3>Edit Post</h3>
+        {posts.map((post) => {
+          const isOwner = post.user_id === user?.id
+          const canManage = isOwner || isAdmin
+          const isEditing = editingId === post.id
 
-                <input
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  maxLength={100}
-                  placeholder="Title"
-                />
+          const initials = (post.username || '?')
+            .slice(0, 2)
+            .toUpperCase()
 
-                <textarea
-                  value={editContent}
-                  onChange={(e) => setEditContent(e.target.value)}
-                  maxLength={250}
-                  rows={3}
-                />
+          return (
+            <article className="post-card" key={post.id}>
+              {isEditing ? (
+                <div className="edit-post">
+                  <h3>Edit post</h3>
 
-                <p>
-                  <label>
-                    <input
-                      type="radio"
-                      name={`visibility-${post.id}`}
-                      value="Public"
-                      checked={editVisibility === 'Public'}
-                      onChange={(e) => setEditVisibility(e.target.value)}
-                    />
-                    Public
-                  </label>{' '}
+                  <input
+                    className="form-input"
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    maxLength={100}
+                    placeholder="Title"
+                  />
 
-                  <label>
-                    <input
-                      type="radio"
-                      name={`visibility-${post.id}`}
-                      value="Friends"
-                      checked={editVisibility === 'Friends'}
-                      onChange={(e) => setEditVisibility(e.target.value)}
-                    />
-                    Friends only
-                  </label>
-                </p>
+                  <textarea
+                    className="form-input post-textarea"
+                    value={editContent}
+                    onChange={(e) => setEditContent(e.target.value)}
+                    maxLength={250}
+                    rows={4}
+                  />
 
-                <button
-                  onClick={() => saveEdit(post.id)}
-                  disabled={saving}
-                >
-                  {saving ? 'Saving...' : 'Save'}
-                </button>
+                  <div className="visibility-options edit-visibility">
+                    <label>
+                      <input
+                        type="radio"
+                        name={`visibility-${post.id}`}
+                        value="Public"
+                        checked={editVisibility === 'Public'}
+                        onChange={(e) => setEditVisibility(e.target.value)}
+                      />
+                      Public
+                    </label>
 
-                <button onClick={cancelEditing} disabled={saving}>
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <div>
-                <h3>{post.title}</h3>
-                <p>{post.content}</p>
+                    <label>
+                      <input
+                        type="radio"
+                        name={`visibility-${post.id}`}
+                        value="Friends"
+                        checked={editVisibility === 'Friends'}
+                        onChange={(e) => setEditVisibility(e.target.value)}
+                      />
+                      Friends only
+                    </label>
+                  </div>
 
-                <small>
-                  By {post.username} · {post.visibility}
-                  {post.created_at &&
-                    ` · ${new Date(post.created_at).toLocaleString()}`}
-                </small>
-
-                {isOwner && (
-                  <div>
-                    <button onClick={() => startEditing(post)}>
-                      Edit
+                  <div className="post-actions">
+                    <button
+                      className="primary-button"
+                      onClick={() => saveEdit(post.id)}
+                      disabled={saving}
+                    >
+                      {saving ? 'Saving...' : 'Save changes'}
                     </button>
 
                     <button
-                      onClick={() => deletePost(post.id)}
-                      disabled={deleting === post.id}
+                      className="secondary-button"
+                      onClick={cancelEditing}
+                      disabled={saving}
                     >
-                      {deleting === post.id ? 'Deleting...' : 'Delete'}
+                      Cancel
                     </button>
                   </div>
-                )}
-              </div>
-            )}
-          </article>
-        )
-      })}
+                </div>
+              ) : (
+                <>
+                  <div className="post-author">
+                    <div className="avatar">
+                      {initials}
+                    </div>
+
+                    <div className="post-author-info">
+                      <strong>{post.username}</strong>
+                      <span>
+                        {post.created_at
+                          ? new Date(post.created_at).toLocaleString()
+                          : 'Recently'}
+                      </span>
+                    </div>
+
+                    <span className={`visibility-badge ${
+                      post.visibility === 'Public' ? 'public' : 'friends'
+                    }`}>
+                      {post.visibility}
+                    </span>
+                  </div>
+
+                  <div className="post-content">
+                    <h3>{post.title}</h3>
+                    <p>{post.content}</p>
+                  </div>
+
+                  {canManage && (
+                    <div className="post-actions">
+                      <button
+                        className="secondary-button"
+                        onClick={() => startEditing(post)}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        className="danger-button"
+                        onClick={() => deletePost(post.id)}
+                        disabled={deleting === post.id}
+                      >
+                        {deleting === post.id ? 'Deleting...' : 'Delete'}
+                      </button>
+
+                      {isAdmin && !isOwner && (
+                        <span className="admin-note">Admin controls</span>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </article>
+          )
+        })}
+      </div>
     </div>
   )
 }

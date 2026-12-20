@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/login'
+import logo from '../assets/logo.jpg'
 
 export default function Signup() {
   const { signup } = useAuth()
@@ -27,42 +28,54 @@ export default function Signup() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1>Sign up</h1>
-      <p>
-        <input 
-        placeholder="Username" 
-        value={username} 
-        onChange={(e) => setUsername(e.target.value)} 
-        />
-      </p>
+    <div className="auth-page">
+      <div className="auth-brand">
+        <img src={logo} alt="FaceSmash" className="auth-logo" />
+        <h1>FaceSmash</h1>
+        <p>Connect with your people.</p>
+      </div>
 
-      <p>
-        <input 
-        type="email" 
-        placeholder="Email" 
-        value={email} 
-        onChange={(e) => setEmail(e.target.value)} 
-        required 
-        />
-      </p>
+      <form className="auth-card" onSubmit={handleSubmit}>
+        <div className="auth-heading">
+          <h2>Create an account</h2>
+          <p>Join the FaceSmash community</p>
+        </div>
 
-      <p>
-        <input type="password" 
-        placeholder="Password" 
-        value={password} 
-        onChange={(e) => setPassword(e.target.value)} 
-        required 
-        />
-      </p>
+        <div className="auth-fields">
+          <input
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            required
+          />
 
-      <button type="submit" disabled={loading}>
-        {loading ? 'Creating account...': 'Sign up'}
-      </button>
-      
-      {error && <p>{error}</p>}
-      
-      <p>Have an account? <Link to="/login">Log in</Link></p>
-    </form>
+          <input
+            type="email"
+            placeholder="Email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+
+        {error && <p className="auth-error">{error}</p>}
+
+        <button className="auth-submit" type="submit" disabled={loading}>
+          {loading ? 'Creating account...' : 'Create account'}
+        </button>
+
+        <p className="auth-footer">
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+      </form>
+    </div>
   )
 }
