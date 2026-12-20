@@ -33,9 +33,14 @@ export default function Feed() {
   }
 
   useEffect(() => {
-    if(!userLoading && user) {
-      loadPosts()
+    if(userLoading) return
+
+    if (!user) {
+      setLoading(false)
+      return
     }
+    
+    loadPosts()
   }, [userLoading,user])
 
   async function handlePost(e) {

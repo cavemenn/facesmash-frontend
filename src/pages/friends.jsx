@@ -9,6 +9,7 @@ export default function Friends() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(null)
+  const [removing, setRemoving] = useState(null)
 
   useEffect(() => {
     if (userLoading) return
@@ -59,6 +60,28 @@ export default function Friends() {
     }
   }
 
+  async function removeFriend(userId) {
+    if (!window.confirm('Are you sure you want to unfriend this user?')) {
+      return
+    }
+
+    setError('')
+    setRemoving(userId)
+    
+    try{
+      await apiFetch(`${ENDPOINTS.friends}/${userId}`,{
+        method: 'DELETE'
+      })
+
+      setFriendIds((currentIds) => currentIds.filter((id) => id !== userId ))
+
+    } catch(err){
+      setError(err.message)
+    } finally {
+      setRemoving(null)
+    }
+  }
+
   const otherUsers = users.filter((otherUser)=> otherUser.id !== user?.id)
 
   if (userLoading || loading) {
@@ -78,12 +101,21 @@ export default function Friends() {
             <li key={otherUser.id}>
               {otherUser.username}{' '}
 
-              <button 
-                onClick={() => addFriend(otherUser.id)}
-                disabled={isFriend || adding === otherUser.id}
-              >
-                {isFriend ? 'Friends' : adding === otherUser.id ? 'Adding...' : 'Add Friend'}
-              </button>
+              {isFriend ? (
+                <button
+                  onClick={() => removeFriend(otherUser.id)}
+                  disabled={removing === otherUser.id}
+                >
+                  {removing === otherUser.id ? 'Removing...' : 'Unfriend'}
+                </button>
+              ) : (
+                <button
+                  onClick={() => addFriend(otherUser.id)}
+                  disabled={adding === otherUser.id}
+                >
+                  {adding === otherUser.id ? 'Adding...' : 'Add Friend'}
+                </button>
+              )}
             </li>
           )
         })}
